@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CareerSpace — Jelajahi Potensi & Rencanakan Masa Depanmu</title>
+    <!-- Google Fonts: Plus Jakarta Sans & Nunito untuk kesan friendly, youthful, dan modern -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        babyBlue: '#A8D8F0',
+                        butterYellow: '#FFF1B8',
+                        softWhite: '#FFFEFA',
+                        softBlue: '#DCEFFA',
+                        darkNavy: '#34495E',
+                        butterAccent: '#F7DC6F',
+                        blueDeep: '#5DADE2'
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        display: ['Nunito', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 30px -5px rgba(52, 73, 94, 0.08)',
+                        'card': '0 15px 35px -5px rgba(168, 216, 240, 0.35)',
+                        'glow': '0 0 20px rgba(255, 241, 184, 0.8)'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFEFA;
+            color: #34495E;
+            overflow-x: hidden;
+        }
+
+        /* Dekorasi pola titik lembut */
+        .bg-dots {
+            background-image: radial-gradient(#A8D8F0 1.5px, transparent 1.5px);
+            background-size: 24px 24px;
+        }
+
+        /* Animasi melayang lembut */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .animate-float {
+            animation: float 4s ease-in-out infinite;
+        }
+        .animate-float-delayed {
+            animation: float 5s ease-in-out 1.5s infinite;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFEFA;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #A8D8F0;
+            border-radius: 9999px;
+            border: 2px solid #FFFEFA;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7FB3D5;
+        }
+
+        /* Iframe container loading pulse */
+        .iframe-wrapper {
+            position: relative;
+            background-color: #DCEFFA;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        /* Penyelarasan nuansa Baby Blue & Butter Yellow pada media embed */
+        .media-palette-frame {
+            position: relative;
+            background: linear-gradient(135deg, rgba(168, 216, 240, 0.22), rgba(255, 241, 184, 0.24));
+        }
+
+        .media-palette-frame::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(180deg, rgba(168, 216, 240, 0.14) 0%, rgba(255, 254, 250, 0.04) 50%, rgba(255, 241, 184, 0.16) 100%);
+            mix-blend-mode: multiply;
+            z-index: 2;
+        }
+
+        .media-palette-iframe {
+            filter: saturate(0.92) contrast(0.98) brightness(1.01);
+        }
+    </style>
+    <script>
+        // Helper iframe diletakkan di <head> agar selalu siap sebelum event onload berjalan
+        function autoResizeIframe(iframe) {
+            if (!iframe) return;
+            try {
+                const doc = iframe.contentDocument || iframe.contentWindow?.document;
+                if (doc && doc.body) {
+                    const contentHeight = Math.max(doc.body.scrollHeight, doc.documentElement.scrollHeight);
+                    if (contentHeight > 400) {
+                        iframe.style.height = `${contentHeight}px`;
+                        if (iframe.parentElement) {
+                            iframe.parentElement.style.minHeight = `${contentHeight}px`;
+                        }
+                    }
+                }
+            } catch (error) {
+                // Cross-origin iframe tetap memakai tinggi default responsif
+            }
+        }
+
+        function applySameOriginPalette(iframe) {
+            if (!iframe) return;
+            try {
+                const doc = iframe.contentDocument || iframe.contentWindow?.document;
+                if (!doc || !doc.head || doc.getElementById('careerspace-palette-override')) return;
+
+                const styleTag = doc.createElement('style');
+                styleTag.id = 'careerspace-palette-override';
+                styleTag.textContent = `
+                    :root {
+                        --primary: #A8D8F0;
+                        --accent: #FFF1B8;
+                        --bg-main: #FFFEFA;
+                        --bg-soft: #DCEFFA;
+                        --text-main: #34495E;
+                    }
+                    body {
+                        background-color: #FFFEFA !important;
+                        color: #34495E !important;
+                    }
+                `;
+                doc.head.appendChild(styleTag);
+            } catch (error) {
+                // Diblokir oleh Same-Origin Policy untuk domain eksternal
+            }
+        }
+
+        function toggleFullscreen(containerId) {
+            const elem = document.getElementById(containerId);
+            if (!elem) return;
+
+            if (!document.fullscreenElement) {
+                if (elem.requestFullscreen) {
+                    elem.requestFullscreen().catch(() => {});
+                } else if (elem.webkitRequestFullscreen) {
+                    elem.webkitRequestFullscreen();
+                }
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+    </script>
+</head>
+<body class="antialiased selection:bg-butterYellow selection:text-darkNavy">
+
+    <!-- ==================== 1. HEADER (KEPALA WEBSITE) ==================== -->
+    <header class="sticky top-0 z-50 bg-babyBlue/95 backdrop-blur-md border-b-2 border-white/60 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+
+                <!-- Brand & Logo Kreatif CareerSpace -->
+                <a href="#beranda" class="flex items-center gap-3 group focus:outline-none">
+                    <div class="w-12 h-12 rounded-2xl bg-butterYellow flex items-center justify-center shadow-sm border-2 border-white group-hover:rotate-6 transition-transform duration-300">
+                        <svg class="w-7 h-7 text-darkNavy" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="18" cy="18" r="14" stroke="#34495E" stroke-width="2.5" fill="#FFFEFA"/>
+                            <path d="M23.5 12.5L19.8 19.8L12.5 23.5L16.2 16.2L23.5 12.5Z" fill="#5DADE2" stroke="#34495E" stroke-width="2" stroke-linejoin="round"/>
+                            <circle cx="18" cy="18" r="2" fill="#FFF1B8" stroke="#34495E" stroke-width="1.5"/>
+                            <path d="M18 2V5M18 31V34M2 18H5M31 18H34" stroke="#34495E" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-extrabold text-2xl tracking-tight text-darkNavy block leading-none">
+                            Career<span class="text-white drop-shadow-[0_1px_1px_rgba(52,73,94,0.4)]">Space</span>
+                        </span>
+                        <span class="text-xs font-semibold text-darkNavy/80 tracking-wide">Bimbingan & Konseling Karier</span>
+                    </div>
+                </a>
+
+                <!-- Navigasi Desktop -->
+                <nav class="hidden lg:flex items-center gap-1.5 bg-white/40 p-1.5 rounded-full border border-white/60">
+                    <a href="#beranda" class="nav-link px-4 py-2 rounded-full text-sm font-bold text-darkNavy hover:bg-butterYellow transition-all duration-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-house text-blueDeep"></i> Beranda
+                    </a>
+                    <a href="#media-pembelajaran" class="nav-link px-4 py-2 rounded-full text-sm font-bold text-darkNavy hover:bg-butterYellow transition-all duration-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-layer-group text-blueDeep"></i> Media Pembelajaran
+                    </a>
+                    <a href="#kelas-digital" class="nav-link px-4 py-2 rounded-full text-sm font-bold text-darkNavy hover:bg-butterYellow transition-all duration-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-graduation-cap text-blueDeep"></i> Kelas Digital
+                    </a>
+                    <a href="#bank-soal" class="nav-link px-4 py-2 rounded-full text-sm font-extrabold bg-butterYellow text-darkNavy shadow-sm hover:bg-butterAccent transition-all duration-200 flex items-center gap-1.5">
+                        <i class="fa-solid fa-clipboard-check"></i> Bank Soal
+                    </a>
+                </nav>
+
+                <!-- Tombol Menu Mobile -->
+                <button id="mobile-menu-btn" aria-label="Buka Menu Navigasi" class="lg:hidden p-3 rounded-2xl bg-butterYellow text-darkNavy hover:bg-butterAccent transition shadow-sm focus:outline-none">
+                    <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Dropdown Navigasi Mobile -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-softWhite border-b-2 border-babyBlue px-4 pt-3 pb-5 space-y-2 shadow-lg">
+            <a href="#beranda" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-darkNavy hover:bg-softBlue transition">
+                <i class="fa-solid fa-house w-6 text-blueDeep"></i> Beranda
+            </a>
+            <a href="#media-pembelajaran" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-darkNavy hover:bg-softBlue transition">
+                <i class="fa-solid fa-layer-group w-6 text-blueDeep"></i> Media Pembelajaran (Video, E-Book, Infografis, Game)
+            </a>
+            <a href="#kelas-digital" class="mobile-nav-link block px-4 py-3 rounded-xl font-bold text-darkNavy hover:bg-softBlue transition">
+                <i class="fa-solid fa-graduation-cap w-6 text-blueDeep"></i> Kelas Digital
+            </a>
+            <a href="#bank-soal" class="mobile-nav-link block px-4 py-3 rounded-xl font-extrabold bg-butterYellow text-darkNavy hover:bg-butterAccent transition">
+                <i class="fa-solid fa-clipboard-check w-6"></i> Bank Soal & Evaluasi
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== HERO BANNER ==================== -->
+    <section id="beranda" class="relative pt-10 pb-14 md:pt-16 md:pb-20 bg-gradient-to-b from-softBlue/70 via-softWhite to-softWhite bg-dots overflow-hidden">
+        <div class="hidden md:flex absolute top-12 left-10 w-16 h-16 rounded-3xl bg-butterYellow/90 border-2 border-white items-center justify-center shadow-soft animate-float">
+            <i class="fa-solid fa-rocket text-2xl text-darkNavy"></i>
+        </div>
+        <div class="hidden md:flex absolute bottom-12 right-12 w-16 h-16 rounded-full bg-babyBlue/80 border-2 border-white items-center justify-center shadow-soft animate-float-delayed">
+            <i class="fa-solid fa-lightbulb text-2xl text-darkNavy"></i>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-butterYellow border border-butterAccent text-darkNavy font-bold text-xs sm:text-sm mb-5 shadow-sm">
+                <span class="w-2.5 h-2.5 rounded-full bg-blueDeep animate-pulse"></span>
+                Ruang Eksplorasi Potensi & Masa Depan Pelajar
+            </div>
+            <h1 class="font-display font-extrabold text-3xl sm:text-5xl md:text-6xl text-darkNavy leading-tight mb-5">
+                Kenali Dirimu, Temukan <span class="relative inline-block px-3 py-0.5 bg-butterYellow rounded-2xl border-2 border-babyBlue transform -rotate-1">Karier Impianmu!</span>
+            </h1>
+            <p class="text-base sm:text-lg md:text-xl text-darkNavy/80 max-w-2xl mx-auto mb-8 leading-relaxed">
+                Selamat datang di <strong>CareerSpace</strong>! Belajar Bimbingan dan Konseling Karier kini makin seru lewat video interaktif, e-book interaktif, infografis, game edukasi, kelas digital, dan bank soal.
+            </p>
+            <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
+                <a href="#media-pembelajaran" class="px-7 py-3.5 rounded-2xl bg-babyBlue hover:bg-blueDeep hover:text-white text-darkNavy font-extrabold text-base shadow-card transition-all duration-300 flex items-center gap-2 border-2 border-white">
+                    <i class="fa-solid fa-compass"></i> Mulai Jelajahi Media
+                </a>
+                <a href="#bank-soal" class="px-7 py-3.5 rounded-2xl bg-butterYellow hover:bg-butterAccent text-darkNavy font-extrabold text-base shadow-sm transition-all duration-300 flex items-center gap-2 border-2 border-white">
+                    <i class="fa-solid fa-star"></i> Uji Pemahamanmu
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 2. MAIN ==================== -->
+    <main id="media-digital" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <!-- Media Pembelajaran -->
+        <section id="media-pembelajaran" class="scroll-mt-24 bg-white rounded-3xl p-5 sm:p-8 border-2 border-babyBlue shadow-card">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 pb-6 border-b-2 border-softBlue">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-14 h-14 shrink-0 rounded-2xl bg-babyBlue flex items-center justify-center text-darkNavy text-2xl shadow-sm border-2 border-butterYellow">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-butterYellow text-darkNavy font-extrabold text-xs">4 Media Terpadu</span>
+                            <span class="text-xs font-semibold text-darkNavy/60">Video • E-Book • Infografis • Game</span>
+                        </div>
+                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-darkNavy">Media Pembelajaran</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab Media -->
+            <div role="tablist" aria-label="Pilihan Media Pembelajaran" class="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-3 bg-softBlue/60 p-2.5 rounded-2xl mb-7 border border-softBlue">
+                <button type="button" role="tab" aria-selected="true" data-tab="tab-video" onclick="switchMediaTab('tab-video')" class="media-tab-btn px-4 py-3.5 rounded-xl font-display font-extrabold text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 bg-butterYellow text-darkNavy shadow-sm border-2 border-white">
+                    <i class="fa-solid fa-film text-blueDeep"></i>
+                    <span>Video Interaktif</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="tab-ebook" onclick="switchMediaTab('tab-ebook')" class="media-tab-btn px-4 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 bg-white/80 text-darkNavy/80 hover:bg-white hover:text-darkNavy border-2 border-transparent">
+                    <i class="fa-solid fa-book-open text-blueDeep"></i>
+                    <span>E-Book Interaktif</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="tab-infografis" onclick="switchMediaTab('tab-infografis')" class="media-tab-btn px-4 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 bg-white/80 text-darkNavy/80 hover:bg-white hover:text-darkNavy border-2 border-transparent">
+                    <i class="fa-solid fa-chart-pie text-blueDeep"></i>
+                    <span>Infografis</span>
+                </button>
+                <button type="button" role="tab" aria-selected="false" data-tab="tab-game" onclick="switchMediaTab('tab-game')" class="media-tab-btn px-4 py-3.5 rounded-xl font-display font-bold text-sm sm:text-base transition-all duration-200 flex items-center justify-center gap-2 bg-white/80 text-darkNavy/80 hover:bg-white hover:text-darkNavy border-2 border-transparent">
+                    <i class="fa-solid fa-gamepad text-blueDeep"></i>
+                    <span>Game Interaktif</span>
+                </button>
+            </div>
+
+            <!-- Tab 1: Video Pembelajaran (Lumi Education) -->
+            <div id="tab-video" class="media-tab-panel space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-softWhite p-4 rounded-2xl border border-softBlue">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div class="w-11 h-11 rounded-xl bg-babyBlue flex items-center justify-center text-darkNavy text-lg shrink-0">
+                            <i class="fa-solid fa-circle-play"></i>
+                        </div>
+                        <div>
+                            <h4 class="font-display font-extrabold text-lg text-darkNavy">Video Pembelajaran Interaktif</h4>
+                            <p class="text-xs sm:text-sm text-darkNavy/80">
+                                Tonton dan ikuti aktivitas interaktif di dalam video pembelajaran langsung di halaman CareerSpace.
+                            </p>
+                        </div>
+                    </div>
+                    <button type="button" onclick="toggleFullscreen('video-wrapper')" class="px-4 py-2.5 rounded-xl bg-butterYellow hover:bg-butterAccent text-darkNavy font-extrabold text-xs sm:text-sm flex items-center gap-2 shadow-sm shrink-0 border-2 border-babyBlue transition-all cursor-pointer">
+                        <i class="fa-solid fa-expand"></i> Layar Penuh
+                    </button>
+                </div>
+
+                <div id="video-wrapper" class="iframe-wrapper w-full max-w-5xl mx-auto rounded-3xl overflow-hidden border-4 border-babyBlue ring-4 ring-butterYellow/60 shadow-card bg-softBlue p-2">
+                    <iframe
+                        src="https://app.lumi.education/api/v1/run/XdMMXO/embed"
+                        width="1088"
+                        height="720"
+                        frameborder="0"
+                        allowfullscreen="allowfullscreen"
+                        allow="geolocation *; microphone *; camera *; midi *; encrypted-media *"
+                        class="w-full min-h-[460px] sm:min-h-[640px] lg:min-h-[720px] rounded-2xl border-0 block">
+                    </iframe>
+                </div>
+                <script src="https://app.lumi.education/api/v1/h5p/core/js/h5p-resizer.js?v=2" charset="UTF-8"></script>
+            </div>
+
+            <!-- Tab 2: E-Book -->
+            <div id="tab-ebook" class="media-tab-panel hidden space-y-4">
+                <div id="container-ebook" class="iframe-wrapper media-palette-frame w-full rounded-3xl border-4 border-babyBlue ring-4 ring-butterYellow/60 shadow-inner bg-softBlue overflow-hidden">
+                    <iframe
+                        src="https://cindyzahwamachiato.github.io/E-Book-Interaktif-Career-Space/"
+                        title="E-Book Interaktif Pengantar Bimbingan Karier"
+                        class="media-palette-iframe w-full h-[1100px] sm:h-[1350px] lg:h-[1550px] border-0 block relative z-[1]"
+                        onload="autoResizeIframe(this); applySameOriginPalette(this);"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Tab 3: Infografis -->
+            <div id="tab-infografis" class="media-tab-panel hidden space-y-4">
+                <div id="container-infografis" class="iframe-wrapper media-palette-frame w-full rounded-3xl border-4 border-babyBlue ring-4 ring-butterYellow/60 shadow-inner bg-softBlue overflow-hidden">
+                    <iframe
+                        src="https://cindyzahwamachiato.github.io/Infografis-Interaktif-Career-Space/"
+                        title="Infografis Interaktif Bimbingan Karier"
+                        class="media-palette-iframe w-full h-[1650px] sm:h-[2100px] lg:h-[2450px] border-0 block relative z-[1]"
+                        onload="autoResizeIframe(this); applySameOriginPalette(this);"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+
+            <!-- Tab 4: Game -->
+            <div id="tab-game" class="media-tab-panel hidden space-y-4">
+                <div id="container-game" class="iframe-wrapper media-palette-frame w-full rounded-3xl border-4 border-babyBlue ring-4 ring-butterYellow/60 shadow-inner bg-softBlue overflow-hidden">
+                    <iframe
+                        src="https://cindyzahwamachiato.github.io/Game-Interaktif-Career-Space/"
+                        title="Game Interaktif Layanan Bimbingan dan Konseling Karier"
+                        class="media-palette-iframe w-full h-[900px] sm:h-[1080px] lg:h-[1200px] border-0 block relative z-[1]"
+                        onload="autoResizeIframe(this); applySameOriginPalette(this);"
+                        allowfullscreen>
+                    </iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kelas Digital -->
+        <section id="kelas-digital" class="scroll-mt-24 bg-white rounded-3xl p-5 sm:p-8 border-2 border-softBlue shadow-card transition-all hover:border-babyBlue">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-5 border-b border-softBlue">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-14 h-14 shrink-0 rounded-2xl bg-babyBlue flex items-center justify-center text-darkNavy text-2xl shadow-sm border-2 border-butterYellow">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-butterYellow text-darkNavy font-extrabold text-xs">Ruang Belajar LMS</span>
+                        <h3 class="font-display font-extrabold text-2xl text-darkNavy mt-1">Kelas Digital CareerSpace</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleFullscreen('container-lms')" class="px-4 py-2.5 rounded-xl bg-softBlue hover:bg-babyBlue text-darkNavy font-extrabold text-xs sm:text-sm flex items-center gap-2 self-start md:self-center cursor-pointer">
+                    <i class="fa-solid fa-expand"></i> Layar Penuh
+                </button>
+            </div>
+
+            <div id="container-lms" class="iframe-wrapper media-palette-frame w-full rounded-3xl border-4 border-babyBlue ring-4 ring-butterYellow/60 shadow-inner bg-softBlue overflow-hidden">
+                <iframe
+                    src="https://cindyzahwamachiato.github.io/Kelas-Digital-LMS/"
+                    title="Kelas Digital LMS CareerSpace"
+                    class="media-palette-iframe w-full h-[1150px] sm:h-[1400px] lg:h-[1600px] border-0 block relative z-[1]"
+                    onload="autoResizeIframe(this); applySameOriginPalette(this);"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </section>
+
+        <!-- Bank Soal -->
+        <section id="bank-soal" class="scroll-mt-24 bg-gradient-to-br from-softBlue/80 via-white to-butterYellow/40 rounded-3xl p-5 sm:p-8 md:p-10 border-2 border-babyBlue shadow-card">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-5 border-b-2 border-white">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-14 h-14 shrink-0 rounded-2xl bg-butterYellow flex items-center justify-center text-darkNavy text-2xl shadow-sm border-2 border-white">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <span class="px-2.5 py-0.5 rounded-lg bg-babyBlue text-darkNavy font-extrabold text-xs">Evaluasi Diri</span>
+                        <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-darkNavy mt-1">Bank Soal Bimbingan & Konseling Karier</h3>
+                    </div>
+                </div>
+                <button type="button" onclick="toggleFullscreen('container-bank-soal')" class="px-4 py-2.5 rounded-xl bg-butterYellow hover:bg-butterAccent text-darkNavy font-extrabold text-xs sm:text-sm flex items-center gap-2 self-start md:self-center cursor-pointer">
+                    <i class="fa-solid fa-expand"></i> Layar Penuh
+                </button>
+            </div>
+
+            <div id="container-bank-soal" class="iframe-wrapper media-palette-frame w-full rounded-3xl border-4 border-babyBlue ring-4 ring-butterYellow/60 shadow-inner bg-softBlue overflow-hidden">
+                <iframe
+                    id="iframe-bank-soal"
+                    src="https://cindyzahwamachiato.github.io/Bank-Soal-Career-Space/"
+                    title="Bank Soal CareerSpace"
+                    class="media-palette-iframe w-full h-[1150px] sm:h-[1400px] lg:h-[1600px] border-0 block relative z-[1]"
+                    onload="autoResizeIframe(this); applySameOriginPalette(this);"
+                    allowfullscreen>
+                </iframe>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== 3. FOOTER ==================== -->
+    <footer class="bg-babyBlue border-t-4 border-butterYellow mt-16 text-darkNavy">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs sm:text-sm font-semibold">
+            <p>&copy; 2025 <strong>CareerSpace</strong> — Media Pembelajaran Bimbingan dan Konseling Karier.</p>
+            <p>careerspace@gmail.com • @careerspace.future</p>
+        </div>
+    </footer>
+
+    <script>
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = document.getElementById('menu-icon');
+
+        if (mobileMenuBtn && mobileMenu) {
+            mobileMenuBtn.addEventListener('click', () => {
+                const isHidden = mobileMenu.classList.contains('hidden');
+                mobileMenu.classList.toggle('hidden', !isHidden);
+                menuIcon.classList.toggle('fa-bars', isHidden);
+                menuIcon.classList.toggle('fa-xmark', !isHidden);
+            });
+
+            document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+                link.addEventListener('click', () => {
+                    mobileMenu.classList.add('hidden');
+                    menuIcon.classList.remove('fa-xmark');
+                    menuIcon.classList.add('fa-bars');
+                });
+            });
+        }
+
+        function switchMediaTab(tabId) {
+            const tabButtons = document.querySelectorAll('.media-tab-btn');
+            const tabPanels = document.querySelectorAll('.media-tab-panel');
+
+            tabButtons.forEach((btn) => {
+                const isTarget = btn.getAttribute('data-tab') === tabId;
+                btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+                if (isTarget) {
+                    btn.classList.remove('bg-white/80', 'text-darkNavy/80', 'font-bold', 'border-transparent');
+                    btn.classList.add('bg-butterYellow', 'text-darkNavy', 'font-extrabold', 'shadow-sm', 'border-white');
+                } else {
+                    btn.classList.remove('bg-butterYellow', 'font-extrabold', 'shadow-sm', 'border-white');
+                    btn.classList.add('bg-white/80', 'text-darkNavy/80', 'font-bold', 'border-transparent');
+                }
+            });
+
+            tabPanels.forEach((panel) => {
+                panel.classList.toggle('hidden', panel.id !== tabId);
+            });
+        }
+    </script>
+</body>
+</html>
